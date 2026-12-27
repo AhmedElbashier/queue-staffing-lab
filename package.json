@@ -1,0 +1,39 @@
+{
+  "name": "queue-staffing-lab",
+  "version": "0.1.0",
+  "description": "Zero-dependency TypeScript CLI and simulator for call-center staffing: Erlang C, service level, occupancy, pooling and caller patience.",
+  "type": "module",
+  "bin": {
+    "queue-staffing-lab": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "npm run build && node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "experiments": "node scripts/experiments.ts"
+  },
+  "keywords": [
+    "erlang-c",
+    "contact-center",
+    "call-center",
+    "queue",
+    "acd",
+    "service-level",
+    "occupancy",
+    "simulation",
+    "typescript"
+  ],
+  "author": "Ahmed Elbashier",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AhmedElbashier/queue-staffing-lab.git"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/node": "^22.0.0"
+  }
+}

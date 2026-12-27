@@ -1,0 +1,22 @@
+A. Exactly enough agents: 10 erlangs, starting from an empty queue at 09:00
+   mean wait of calls arriving in each hour, 2,000 simulated days
+   10 agents: h1 134s  h2 294s  h3 400s  h4 479s  h5 543s  h6 606s  h7 658s  h8 705s
+   11 agents: h1 64s  h2 108s  h3 119s  h4 116s  h5 115s  h6 116s  h7 118s  h8 118s
+   12 agents: h1 30s  h2 41s  h3 41s  h4 39s  h5 39s  h6 38s  h7 40s  h8 38s
+   14 agents: h1 7s  h2 8s  h3 8s  h4 8s  h5 8s  h6 7s  h7 8s  h8 7s
+
+B. Splitting one queue in two (10 erlangs each, or 20 shared), target 80/20
+   each split queue: 14 agents, busy 71.4%, ASA 7.8s, SL 88.8%
+   pooled: 24 agents, busy 83.3%, ASA 13.4s, SL 80.9%
+   pooled, keeping all agents: 28 agents, busy 71.4%, ASA 1.4s, SL 97.4%
+
+C. Handle time creeps from 180s to 200s, team unchanged
+   12 agents: ASA 40.4s -> 163.1s, SL 64.0% -> 33.7%
+   13 agents: ASA 17.1s -> 51.9s, SL 79.6% -> 59.4%
+   14 agents: ASA 7.8s -> 22.2s, SL 88.8% -> 76.0%
+
+D. Formula vs simulation (1,000,000 calls, nobody hangs up)
+   11 agents: ASA 122.8s vs 120.9s, SL 39.0% vs 39.3%
+   12 agents: ASA 40.4s vs 39.9s, SL 64.0% vs 64.1%
+   13 agents: ASA 17.1s vs 16.9s, SL 79.6% vs 79.6%
+   14 agents: ASA 7.8s vs 7.7s, SL 88.8% vs 88.8%
