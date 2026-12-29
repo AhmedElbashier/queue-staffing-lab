@@ -51,7 +51,8 @@ export function simulate(o: SimOptions): SimResult {
   for (let i = 0; i < o.calls + warmup; i++) {
     now += exp(1 / o.arrivalRate);
     const handle = exp(o.ahtSec);
-    const patience = o.patienceSec ? exp(o.patienceSec) : Infinity;
+    // Use !== undefined so patienceSec: 0 (hang up if wait > 0) is not treated as "no patience".
+    const patience = o.patienceSec !== undefined ? exp(o.patienceSec) : Infinity;
 
     // First come, first served: this call gets whichever agent is free first.
     let next = 0;
