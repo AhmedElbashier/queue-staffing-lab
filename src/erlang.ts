@@ -44,6 +44,7 @@ export function queueStats(load: number, agents: number, ahtSec: number, thresho
 /** Smallest number of agents that reaches the target, e.g. 0.8 of calls in 20 seconds. */
 export function agentsNeeded(load: number, ahtSec: number, target: number, thresholdSec: number): number {
   if (!(target > 0 && target < 1)) throw new RangeError('target must be between 0 and 1');
+  if (!Number.isFinite(load) || load < 0) throw new RangeError('load must be a finite, non-negative number');
   let n = Math.floor(load) + 1;
   while (queueStats(load, n, ahtSec, thresholdSec).serviceLevel < target) n++;
   return n;

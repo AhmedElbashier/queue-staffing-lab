@@ -86,3 +86,40 @@ test('cli rejects bad input with exit code 64', () => {
     assert.equal(cli(...a).status, 64, a.join(' '));
   }
 });
+
+test('agentsNeeded rejects non-finite or negative loads', () => {
+  for (const load of [Infinity, -Infinity, NaN, -1]) {
+    assert.throws(() => agentsNeeded(load, 180, 0.8, 20), RangeError);
+  }
+  assert.equal(agentsNeeded(0, 180, 0.8, 20), 1);
+});
+
+test('cli rejects values that overflow or take too long to calculate', () => {
+  const cases: [string[], RegExp][] = [
+    [['--calls', '1e308', '--aht', '1e308'], /offered load must be at most/],
+    [['--calls', '100', '--aht', '180', '--interval', '1e308'], /--interval is too large/],
+    [['--calls', '100', '--aht', '180', '--interval', '1e-323'], /offered load must be at most/],
+    [['--calls', '2000000', '--aht', '1800'], /offered load must be at most/],
+    [['--calls', '1001', '--aht', '1800', '--patience', '120'], /offered load must be at most 1000 erlangs with --patience/],
+    [['--calls', '1e308', '--aht', '1e-308', '--interval', '0.001', '--patience', '120'], /arrival rate is too large/],
+    [['--calls', '10', '--aht', '180', '--target', '80/' + '9'.repeat(310)], /--target/],
+    [['--calls', '10', '--aht', '180', '--target', '0.0' + '0'.repeat(324) + '1/20'], /--target/],
+  ];
+  for (const [args, message] of cases) {
+    const r = spawnSync(process.execPath, ['dist/cli.js', ...args], { encoding: 'utf8', timeout: 3000 });
+    assert.equal(r.status, 64, args.join(' '));
+    assert.equal(r.stdout, '');
+    assert.match(r.stderr, message, args.join(' '));
+  }
+});
+
+test('cli still accepts fractional values and large queues below the limit', () => {
+  for (const args of [
+    ['--calls', '0.5', '--aht', '180.5', '--target', '80/0'],
+    ['--calls', '1e2', '--aht', '180'],
+    ['--calls', '900', '--aht', '1800'],
+  ]) {
+    const r = cli(...args, '--json');
+    assert.equal(r.status, 0, args.join(' '));
+  }
+});

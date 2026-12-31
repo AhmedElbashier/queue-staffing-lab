@@ -44,13 +44,21 @@ if (v.help) { console.log(USAGE); process.exit(0); }
 const calls = positive('calls', v.calls);
 const aht = positive('aht', v.aht);
 const interval = positive('interval', v.interval) * 60;
+if (!Number.isFinite(interval)) fail('--interval is too large');
 const patience = v.patience === undefined ? undefined : positive('patience', v.patience);
 const m = /^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(v.target);
 if (!m || !(Number(m[1]) > 0 && Number(m[1]) < 100)) fail('--target looks like 80/20');
 const target = Number(m[1]) / 100;
 const threshold = Number(m[2]);
+if (!(target > 0 && target < 1) || !Number.isFinite(threshold)) fail('--target looks like 80/20');
 
 const load = offeredLoad(calls, interval, aht);
+// Each row scans every agent, and --patience does that scan for every simulated call.
+const maxLoad = patience === undefined ? 1_000_000 : 1_000;
+if (!Number.isFinite(load) || load > maxLoad) {
+  fail(`offered load must be at most ${maxLoad} erlangs${patience === undefined ? '' : ' with --patience'}; check --calls, --aht and --interval`);
+}
+if (patience !== undefined && !Number.isFinite(calls / interval)) fail('arrival rate is too large to simulate');
 const needed = agentsNeeded(load, aht, target, threshold);
 const from = Math.max(1, Math.floor(load));
 const rows = [];

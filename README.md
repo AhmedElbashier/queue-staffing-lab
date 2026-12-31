@@ -37,6 +37,8 @@ node dist/cli.js --calls 240 --aht 210 --interval 60 --target 90/10 --json
 | `--patience` | mean caller patience in seconds; adds simulated hang-ups |
 | `--json` | machine-readable output. An unstable queue has `asaSec: null` |
 
+The CLI supports an offered load of up to 1,000,000 erlangs, or 1,000 erlangs with `--patience`.
+
 Exit codes: `0` ok, `64` usage error.
 
 ## What's inside
