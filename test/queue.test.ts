@@ -71,6 +71,23 @@ test('with patience, an understaffed queue sheds callers instead of growing fore
   assert.ok(s.asaSec < 180);
 });
 
+test('patienceSec of 0 abandons every call that must wait', () => {
+  // Zero mean patience is a valid (degenerate) distribution: hang up if wait > 0.
+  // Must not be treated as "omit patience" via a truthy check on 0.
+  const s = simulate({
+    calls: 50_000,
+    warmupCalls: 2_000,
+    arrivalRate: 100 / 1800,
+    ahtSec: 180,
+    agents: 9,
+    thresholdSec: 20,
+    patienceSec: 0,
+    seed: 5,
+  });
+  assert.ok(s.abandonRate > 0.05, `expected abandonments with zero patience, got ${s.abandonRate}`);
+  assert.ok(s.waits.every((w) => w.wait === 0), 'answered calls must have had zero wait');
+});
+
 const cli = (...args: string[]) => spawnSync(process.execPath, ['dist/cli.js', ...args], { encoding: 'utf8' });
 
 test('cli prints JSON', () => {
